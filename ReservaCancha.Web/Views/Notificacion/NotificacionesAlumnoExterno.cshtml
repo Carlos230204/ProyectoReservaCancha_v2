@@ -1,0 +1,826 @@
+﻿@model IEnumerable<ReservaCancha.Entidades.Core.Notificacion>
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Notificaciones";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-dark: #1a237e;
+        --primary-mid: #283593;
+        --accent: #15305f;
+        --muted: #6f7a90;
+        --bg-a: #f6f9ff;
+        --bg-b: #fbfdff;
+    }
+
+    html, body {
+        height: 100%;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+        background: linear-gradient(135deg, #e9efff, #f6f9fc);
+        color: #142033;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    .admin-header {
+        background: linear-gradient(90deg, var(--primary-dark), var(--primary-mid));
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 40px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.20);
+        border-bottom: 3px solid #0d47a1;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .admin-logo {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    .header-left h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+    }
+
+    .header-left p {
+        margin: 0;
+        color: #d6deff;
+        font-size: 13px;
+    }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .logout-btn {
+        background: linear-gradient(90deg,#e74c3c,#c0392b);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+    .wrap {
+        max-width: 1200px;
+        margin: 22px auto;
+        padding: 0 18px 48px;
+    }
+
+    .toolbar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        margin: 18px 0 12px;
+        flex-wrap: wrap;
+    }
+
+    .left-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .search {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        background: #fff;
+        border-radius: 10px;
+        padding: 8px 12px;
+        border: 1px solid rgba(20,40,80,0.06);
+        box-shadow: 0 8px 26px rgba(13,35,91,0.03);
+    }
+
+        .search input {
+            border: 0;
+            outline: 0;
+            width: 240px;
+            background: transparent;
+            font-size: 14px;
+            color: var(--accent);
+        }
+
+    .select, .btn-ghost, .btn-primary, .btn-danger {
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+    }
+
+    .select {
+        background: #fff;
+        border: 1px solid rgba(20,40,80,0.06);
+        color: var(--accent);
+    }
+
+    .btn-ghost {
+        background: transparent;
+        border: 1px solid rgba(20,40,80,0.06);
+        color: var(--accent);
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg,#4f8bf5,#1551d6);
+        color: white;
+        box-shadow: 0 10px 30px rgba(17,49,128,0.12);
+    }
+
+    .btn-danger {
+        background: linear-gradient(90deg,#e53935,#b71c1c);
+        color: white;
+    }
+
+    .notif-list {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,255,0.98));
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: 0 18px 50px rgba(20,30,60,0.06);
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        border-left: 6px solid transparent;
+        transition: transform 160ms, box-shadow 160ms;
+    }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 22px 60px rgba(12,24,48,0.08);
+        }
+
+    .icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        flex-shrink: 0;
+        box-shadow: 0 10px 30px rgba(10,22,48,0.06);
+    }
+
+    .card.pendiente {
+        border-left-color: #8b8b8b;
+    }
+
+    .card.aprobada {
+        border-left-color: #43a047;
+    }
+
+    .card.rechazada {
+        border-left-color: #e53935;
+    }
+
+    .card.cancelada {
+        border-left-color: #f59f0b;
+    }
+
+    .icon.pendiente {
+        background: linear-gradient(135deg,#9e9e9e,#757575);
+    }
+
+    .icon.aprobada {
+        background: linear-gradient(135deg,#7ad591,#2e7d32);
+    }
+
+    .icon.rechazada {
+        background: linear-gradient(135deg,#ff7b8a,#c62828);
+    }
+
+    .icon.cancelada {
+        background: linear-gradient(135deg,#ffd07a,#f57f17);
+        color: #111;
+    }
+
+    .card-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+        .card-title h3 {
+            margin: 0;
+            font-size: 15px;
+            color: var(--accent);
+        }
+
+    .card-sub {
+        color: #3b475a;
+        font-size: 14px;
+        margin-top: 8px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 760px;
+    }
+
+    .meta-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .badge {
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+        color: white;
+        font-size: 12px;
+    }
+
+        .badge.pendiente {
+            background: #6c6c6c;
+        }
+
+        .badge.aprobada {
+            background: linear-gradient(90deg,#43a047,#2e7d32);
+        }
+
+        .badge.rechazada {
+            background: linear-gradient(90deg,#e53935,#b71c1c);
+        }
+
+        .badge.cancelada {
+            background: linear-gradient(90deg,#f59f0b,#f57f17);
+            color: #111;
+        }
+
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.4));
+        padding: 18px;
+    }
+
+    .modal {
+        width: 980px;
+        max-width: 100%;
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 30px 90px rgba(0,0,0,0.4);
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 18px;
+        border-bottom: 1px solid #f1f6ff;
+        background: linear-gradient(90deg, rgba(21,48,95,0.03), rgba(21,48,95,0.01));
+    }
+
+    .modal-body {
+        padding: 18px;
+        max-height: 72vh;
+        overflow: auto;
+    }
+
+    .detalle-tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .detalle-tabla th, .detalle-tabla td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f6f9ff;
+            text-align: left;
+            color: #26324a;
+        }
+
+        .detalle-tabla th {
+            width: 180px;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+    .comprobante-wrap {
+        margin-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .comprobante-frame {
+        width: 100%;
+        height: 520px;
+        border-radius: 10px;
+        border: 1px solid #eef6ff;
+    }
+
+    .empty {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, white, #fbfdff);
+        border: 1px solid rgba(20,40,80,0.04);
+        color: var(--muted);
+        box-shadow: 0 10px 30px rgba(10,20,40,0.03);
+    }
+
+    @@media (max-width:900px) {
+        .search input {
+            width: 120px;
+        }
+
+        .card {
+            padding: 10px;
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+        }
+
+        .comprobante-frame {
+            height: 320px;
+        }
+    }
+</style>
+
+<header class="admin-header" role="banner">
+    <div class="header-left">
+        <img src="/Imagenes/Reserva_Logo_1.jpg" alt="Logo" class="admin-logo" />
+        <div>
+            <h1>Notificaciones</h1>
+            <p>Alertas y estado de tus reservas — filtra, revisa y consulta comprobantes</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <form asp-action="Logout" asp-controller="Account" method="post" style="display:inline;">
+            <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+
+<!-- -------------- PAGE CONTENT -------------- -->
+<div class="wrap" role="main">
+    <div class="toolbar" role="toolbar">
+        <div class="left-controls">
+            <div class="search" role="search">
+                <i class="fas fa-search" style="color:var(--muted)"></i>
+                <input id="searchText" placeholder="Buscar mensajes, canchas, fechas..." aria-label="Buscar notificaciones" />
+            </div>
+
+            <select id="filterTipo" class="select" aria-label="Filtrar por tipo">
+                <option value="todos">Todos</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Aprobada">Aprobada</option>
+                <option value="Rechazada">Rechazada</option>
+                <option value="Cancelada">Cancelada</option>
+            </select>
+
+            <button id="btnFiltrar" class="btn-ghost" title="Aplicar filtros"><i class="fas fa-filter"></i></button>
+            <button id="btnLimpiar" class="btn-ghost" title="Limpiar filtros"><i class="fas fa-eraser"></i></button>
+        </div>
+
+        <div class="right-controls">
+            <button id="btnRecargar" class="btn-primary" title="Recargar"><i class="fas fa-sync"></i></button>
+            <button id="btnMarcarTodas" class="btn-ghost" title="Marcar todas (no disponible)" disabled style="opacity:0.5;cursor:not-allowed;"><i class="fas fa-check"></i></button>
+            <a href="/AlumnoExterno/Index" class="btn-danger" title="Volver">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+        </div>
+    </div>
+
+    <div id="listaContainer">
+        @if (Model != null && Model.Any())
+        {
+            <div class="notif-list" id="notifListServer" role="list">
+                @foreach (var n in Model.OrderByDescending(x => x.Fecha))
+                {
+                    var tipo = (n.Tipo ?? "Pendiente").ToLower();
+                    string cls = tipo switch { "aprobada" => "aprobada", "rechazada" => "rechazada", "cancelada" => "cancelada", _ => "pendiente" };
+                    <div class="card @cls" role="listitem" data-id="@n.IdNotificacion" data-idreserva="@(n.IdReserva ?? 0)">
+                        <div class="icon @cls"><i class="fas fa-bell"></i></div>
+                        <div class="card-body">
+                            <div class="card-title">
+                                <h3>@((n.Tipo ?? "Notificación").ToUpper())</h3>
+                                <div><small style="color:var(--muted)">@n.Fecha.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small></div>
+                            </div>
+                            <div class="card-sub">@n.Mensaje</div>
+                            <div class="meta-row">
+                                <div class="badge @(n.Tipo?.ToLower() switch { "aprobada" => "aprobada", "rechazada" => "rechazada", "cancelada" => "cancelada", _ => "pendiente" })">
+                                    @(n.Tipo ?? "Pendiente")
+                                </div>
+                                <div style="color:var(--muted);font-size:13px;">ID: @n.IdNotificacion</div>
+                            </div>
+                        </div>
+
+                        <div class="actions" style="display:flex;flex-direction:column;align-items:flex-end;">
+                            <button class="btn-ghost" data-action="detalles" data-id="@n.IdNotificacion" data-idreserva="@(n.IdReserva ?? 0)"><i class="fas fa-eye"></i> Detalles</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div id="notifListServer" style="display:none;"></div>
+        }
+    </div>
+
+    <div id="empty" class="empty" style="display:none;">
+        <div style="max-width:220px;">
+            <svg viewBox="0 0 24 24" width="72" aria-hidden="true" style="display:block;margin-bottom:12px">
+                <path d="M12 2a7 7 0 00-7 7v3.5l-1.7 1.7A1 1 0 004 16h16a1 1 0 00.7-1.7L19 12.5V9a7 7 0 00-7-7z" fill="#eef7ff"></path>
+                <path d="M10.3 19a2 2 0 003.4 0" stroke="#4f8bf5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+        </div>
+        <div>
+            <div style="font-weight:700;color:var(--accent);margin-bottom:6px">Sin notificaciones</div>
+            <div style="color:var(--muted)">Aquí verás las alertas relacionadas a tus reservas cuando haya actividad.</div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" role="document">
+        <div class="modal-header">
+            <h3 id="modalTitle"><i class="fas fa-info-circle" style="color:#1551d6"></i> Detalles de la Reserva</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button id="btnToggleComprobante" class="btn-ghost" style="display:none;"><i class="fas fa-file-pdf"></i> Ver comprobante</button>
+                <button class="btn-ghost" id="closeModal" aria-label="Cerrar modal"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div id="modalBody" class="modal-body">Cargando...</div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const notifListEl = document.getElementById('notifListServer');
+        const emptyEl = document.getElementById('empty');
+        const modalOverlay = document.getElementById('modal');
+        const modalBody = document.getElementById('modalBody');
+        const closeModal = document.getElementById('closeModal');
+        const btnRecargar = document.getElementById('btnRecargar');
+        const btnMarcarTodas = document.getElementById('btnMarcarTodas');
+        const btnToggleComprobante = document.getElementById('btnToggleComprobante');
+
+        const btnFiltrar = document.getElementById('btnFiltrar');
+        const btnLimpiar = document.getElementById('btnLimpiar');
+        const filterTipo = document.getElementById('filterTipo');
+        const searchText = document.getElementById('searchText');
+
+        function normalizar(n){
+            return {
+                IdNotificacion: n.IdNotificacion ?? n.idNotificacion ?? 0,
+                IdReserva: n.IdReserva ?? n.idReserva ?? 0,
+                Mensaje: n.Mensaje ?? n.mensaje ?? '',
+                Tipo: n.Tipo ?? n.tipo ?? 'Pendiente',
+                Fecha: n.Fecha ?? n.fecha ?? '',
+                Enviado: (n.Enviado ?? n.enviado) ? true : false
+            };
+        }
+
+        function normalizeDetalle(raw){
+            if(!raw) return null;
+            const get = (o, aPascal, aCamel) => (o && (o[aPascal] !== undefined ? o[aPascal] : o[aCamel] !== undefined ? o[aCamel] : null));
+            const IdReserva = get(raw,'IdReserva','idReserva') ?? get(raw,'id_reserva','id_reserva') ?? 0;
+            const Fecha = get(raw,'Fecha','fecha') ?? '';
+            const HoraInicio = get(raw,'HoraInicio','horaInicio') ?? get(raw,'hora_inicio','hora_inicio') ?? '';
+            const HoraFin = get(raw,'HoraFin','horaFin') ?? get(raw,'hora_fin','hora_fin') ?? '';
+            const IdUsuario = get(raw,'IdUsuario','idUsuario') ?? get(raw,'id_usuario','id_usuario') ?? null;
+            const EsDePago = get(raw,'EsDePago','esDePago') ?? get(raw,'es_de_pago','es_de_pago') ?? false;
+            const EsCampeonato = get(raw,'EsCampeonato','esCampeonato') ?? false;
+            const CreadoEn = get(raw,'CreadoEn','creadoEn') ?? get(raw,'creado_en','creado_en') ?? '';
+            const Estado = get(raw,'Estado','estado') ?? '';
+
+            const rawHorario = get(raw,'Horario','horario') ?? null;
+            let Horario = null;
+            if(rawHorario){
+                const canchaRaw = (rawHorario.Cancha !== undefined) ? rawHorario.Cancha : rawHorario.cancha;
+                const nombreCancha = canchaRaw ? (canchaRaw.Nombre ?? canchaRaw.nombre ?? canchaRaw.nombre_cancha ?? canchaRaw.nombreCancha) : null;
+                const ubicacionCancha = canchaRaw ? (canchaRaw.Ubicacion ?? canchaRaw.ubicacion ?? canchaRaw.ubicacion_cancha ?? canchaRaw.ubicacionCancha) : null;
+
+                Horario = {
+                    IdHorario: rawHorario.IdHorario ?? rawHorario.idHorario ?? rawHorario.id_horario ?? null,
+                    Fecha: rawHorario.Fecha ?? rawHorario.fecha ?? null,
+                    HoraInicio: rawHorario.HoraInicio ?? rawHorario.horaInicio ?? rawHorario.hora_inicio ?? null,
+                    HoraFin: rawHorario.HoraFin ?? rawHorario.horaFin ?? rawHorario.hora_fin ?? null,
+                    Cancha: canchaRaw ? { IdCancha: canchaRaw.IdCancha ?? canchaRaw.idCancha ?? canchaRaw.id_cancha ?? null, Nombre: nombreCancha ?? null, Ubicacion: ubicacionCancha ?? null } : null
+                };
+            }
+
+            const PagoRaw = get(raw,'Pago','pago') ?? null;
+            const Pago = PagoRaw ? {
+                Monto: PagoRaw.Monto ?? PagoRaw.monto ?? null,
+                EstadoPago: PagoRaw.EstadoPago ?? PagoRaw.estadoPago ?? PagoRaw.estado_pago ?? null,
+                ComprobantePdf: PagoRaw.ComprobantePdf ?? PagoRaw.comprobantePdf ?? PagoRaw.comprobante_pdf ?? null,
+                FechaPago: PagoRaw.FechaPago ?? PagoRaw.fechaPago ?? PagoRaw.fecha_pago ?? null
+            } : null;
+
+            return { IdReserva, Fecha, HoraInicio, HoraFin, IdUsuario, EsDePago, EsCampeonato, CreadoEn, Estado, Horario, Pago };
+        }
+
+        function formatDateStr(s){
+            try{
+                if(!s) return '';
+                const d = new Date(s);
+                if(!isNaN(d)){
+                    const p = n => String(n).padStart(2,'0');
+                    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+                }
+                return s;
+            }catch{return s;}
+        }
+
+        function escapeHtml(t){
+            if(t === null || t === undefined) return '';
+            return String(t).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+        }
+
+        function createNotifNode(n){
+            const tipo = (n.Tipo||'Pendiente').toLowerCase();
+            const cls = tipo === 'aprobada' ? 'aprobada' : tipo === 'rechazada' ? 'rechazada' : tipo === 'cancelada' ? 'cancelada' : 'pendiente';
+            const wrapper = document.createElement('div');
+            wrapper.className = 'card ' + cls;
+            wrapper.setAttribute('role','listitem');
+            wrapper.dataset.id = n.IdNotificacion ?? 0;
+            wrapper.dataset.idreserva = (n.IdReserva ?? 0);
+
+            wrapper.innerHTML = `
+                <div class="icon ${cls}"><i class="fas fa-bell"></i></div>
+                <div class="card-body">
+                    <div class="card-title">
+                        <h3>${escapeHtml((n.Tipo||'Notificación').toUpperCase())}</h3>
+                        <div><small style="color:var(--muted)">${escapeHtml(formatDateStr(n.Fecha))}</small></div>
+                    </div>
+                    <div class="card-sub">${escapeHtml(n.Mensaje)}</div>
+                    <div class="meta-row" style="margin-top:10px;">
+                        <div class="badge ${cls}">${escapeHtml(n.Tipo||'Pendiente')}</div>
+                        <div style="color:var(--muted);font-size:13px;">ID: ${n.IdNotificacion}</div>
+                    </div>
+                </div>
+                <div class="actions" style="display:flex;flex-direction:column;align-items:flex-end;">
+                    <button class="btn-ghost" data-action="detalles" data-id="${n.IdNotificacion}" data-idreserva="${n.IdReserva}"><i class="fas fa-eye"></i> Detalles</button>
+                </div>
+            `;
+            return wrapper;
+        }
+
+        async function cargarPendientes(){
+            try{
+                const resp = await fetch('/Notificacion/PendientesJson',{cache:'no-store'});
+                if(!resp.ok){ showEmpty('Error en la petición al servidor.'); return; }
+                const json = await resp.json();
+                if(!json.ok){ showEmpty(json.error || 'No autenticado o sin permisos.'); return; }
+                const data = (json.data || []).map(normalizar);
+                renderList(data);
+            }catch(err){
+                console.error(err);
+                showEmpty('Ocurrió un error al cargar notificaciones.');
+            }
+        }
+
+        function renderList(items){
+            if(!notifListEl) return;
+            notifListEl.innerHTML = '';
+            if(!items || items.length === 0){ showEmpty(); return; }
+            emptyEl.style.display = 'none';
+
+            items.sort((a,b)=> {
+                const da = new Date(a.Fecha), db = new Date(b.Fecha);
+                if(!isNaN(da) && !isNaN(db)) return db - da;
+                return (a.Fecha < b.Fecha) ? 1 : -1;
+            });
+
+            items.forEach(n => notifListEl.appendChild(createNotifNode(n)));
+            attachDelegation();
+        }
+
+        function showEmpty(msg){
+            if(!notifListEl) return;
+            notifListEl.innerHTML = '';
+            emptyEl.style.display = 'flex';
+            if(msg) emptyEl.querySelector('div:last-child').innerHTML = `<div style="font-weight:700;color:var(--accent);margin-bottom:6px">${escapeHtml(msg)}</div>`;
+        }
+
+        function attachDelegation(){
+            notifListEl.querySelectorAll('[data-action]').forEach(btn=>{
+                btn.onclick = async ()=>{
+                    const action = btn.getAttribute('data-action');
+                    const id = parseInt(btn.getAttribute('data-id')||'0');
+                    const idReservaAttr = btn.getAttribute('data-idreserva') ?? btn.closest('.card')?.getAttribute('data-idreserva');
+                    const idReserva = parseInt(idReservaAttr||'0');
+
+                    if(action === 'detalles'){
+                        if(!idReserva || idReserva <= 0){
+                            modalBody.innerHTML = `<p style="color:#b71c1c;">No hay reserva asociada a esta notificación.</p>`;
+                            modalOverlay.style.display = 'flex';
+                            btnToggleComprobante.style.display = 'none';
+                            return;
+                        }
+                        await cargarDetalleReserva(idReserva);
+                    }
+                };
+            });
+        }
+
+        async function marcarEnviada(id){
+            return false;
+        }
+
+        async function marcarTodas(){
+            return false;
+        }
+
+        async function cargarDetalleReserva(idReserva){
+            modalBody.innerHTML = '<div style="font-weight:700;color:var(--accent)">Cargando detalles...</div>';
+            modalOverlay.style.display = 'flex';
+            btnToggleComprobante.style.display = 'none';
+            btnToggleComprobante.dataset.visible = 'false';
+            try{
+                const resp = await fetch(`/Notificacion/DetalleReservaJson?idReserva=${encodeURIComponent(idReserva)}`, { cache:'no-store' });
+                if(!resp.ok){ modalBody.innerHTML = `<p style="color:#b71c1c;">Error del servidor al solicitar detalles.</p>`; return; }
+                const json = await resp.json();
+                if(!json.ok){ modalBody.innerHTML = `<p style="color:#b71c1c;">${escapeHtml(json.error || 'No se encontró la reserva')}</p>`; return; }
+
+                const normalized = normalizeDetalle(json.data);
+                if(!normalized){ modalBody.innerHTML = `<p style="color:#b71c1c;">Reserva mal formada.</p>`; return; }
+
+                modalBody.innerHTML = renderDetalleReservaHtml(normalized);
+
+                const comprobante = normalized.Pago && normalized.Pago.ComprobantePdf ? normalized.Pago.ComprobantePdf : null;
+                if(comprobante){
+                    btnToggleComprobante.style.display = 'inline-flex';
+                    btnToggleComprobante.dataset.comprobante = comprobante;
+                    btnToggleComprobante.dataset.visible = 'false';
+                    btnToggleComprobante.textContent = 'Ver comprobante';
+                    btnToggleComprobante.onclick = () => toggleComprobanteView(idReserva);
+                } else {
+                    btnToggleComprobante.style.display = 'none';
+                }
+            }catch(err){
+                console.error(err);
+                modalBody.innerHTML = `<p style="color:#b71c1c;">Error al cargar detalles.</p>`;
+            }
+        }
+
+        function toggleComprobanteView(idReserva){
+            const visible = btnToggleComprobante.dataset.visible === 'true';
+            const comprobante = btnToggleComprobante.dataset.comprobante;
+            if(!comprobante) return;
+
+            if(!visible){
+                const iframeHtml = `<div class="comprobante-wrap">
+                    <div class="comprobante-actions">
+                        <a href="${escapeHtml(comprobante)}" target="_blank" class="btn-ghost"><i class="fas fa-external-link-alt"></i> Abrir en pestaña</a>
+                        <button id="btnVolverTabla" class="btn-ghost"><i class="fas fa-table"></i> Volver a detalles</button>
+                    </div>
+                    <iframe class="comprobante-frame" src="${escapeHtml(comprobante)}" frameborder="0" aria-label="Vista previa del comprobante"></iframe>
+                </div>`;
+                modalBody.innerHTML = iframeHtml;
+                btnToggleComprobante.dataset.visible = 'true';
+                btnToggleComprobante.textContent = 'Ocultar comprobante';
+                const btnVolver = document.getElementById('btnVolverTabla');
+                if(btnVolver) btnVolver.onclick = async () => { if(idReserva && idReserva>0) cargarDetalleReserva(idReserva); else modalOverlay.style.display='none'; };
+            } else {
+                btnToggleComprobante.dataset.visible = 'false';
+                btnToggleComprobante.textContent = 'Ver comprobante';
+                if(idReserva && idReserva>0) cargarDetalleReserva(idReserva); else modalOverlay.style.display='none';
+            }
+        }
+
+        function renderDetalleReservaHtml(r){
+            try{
+                const cancha = (r.Horario && r.Horario.Cancha && (r.Horario.Cancha.Nombre || r.Horario.Cancha.nombre)) ?
+                    `${r.Horario.Cancha.Nombre ?? r.Horario.Cancha.nombre} — ${r.Horario.Cancha.Ubicacion ?? r.Horario.Cancha.ubicacion ?? '—'}` : '—';
+
+                const pagoHtml = r.Pago ? `<tr><th>Comprobante</th><td>${r.Pago.ComprobantePdf ? `<a href="${escapeHtml(r.Pago.ComprobantePdf)}" target="_blank">Ver comprobante</a>` : '—'}</td></tr>` : '';
+
+                return `
+                    <table class="detalle-tabla" role="table" aria-label="Detalle de la reserva">
+                        <tr><th>Id Reserva</th><td>${escapeHtml(r.IdReserva ?? '—')}</td></tr>
+                        <tr><th>Cancha</th><td>${escapeHtml(cancha)}</td></tr>
+                        <tr><th>Fecha</th><td>${escapeHtml(r.Fecha ?? '')}</td></tr>
+                        <tr><th>Hora Inicio</th><td>${escapeHtml(r.HoraInicio ?? '')}</td></tr>
+                        <tr><th>Hora Fin</th><td>${escapeHtml(r.HoraFin ?? '')}</td></tr>
+                        <tr><th>Usuario</th><td>${escapeHtml(r.IdUsuario ?? '—')}</td></tr>
+                        <tr><th>Tipo</th><td>${r.EsDePago ? 'De Pago' : 'Gratuita'}</td></tr>
+                        <tr><th>Campeonato</th><td>${r.EsCampeonato ? 'Sí' : 'No'}</td></tr>
+                        <tr><th>Creada</th><td>${escapeHtml(r.CreadoEn ?? '')}</td></tr>
+                        <tr><th>Estado</th><td>${escapeHtml(r.Estado ?? '—')}</td></tr>
+                        ${pagoHtml}
+                    </table>
+                `;
+            }catch(err){
+                console.error(err);
+                return `<p style="color:#b71c1c;">Error al renderizar detalles.</p>`;
+            }
+        }
+
+        function showToast(type, text){
+            const d = document.createElement('div');
+            d.className = `toast ${type}`;
+            d.style.position='fixed';
+            d.style.right='18px';
+            d.style.bottom='18px';
+            d.style.padding='12px 16px';
+            d.style.background = type === 'ok' ? 'linear-gradient(90deg,#4caf50,#2e7d32)' : 'linear-gradient(90deg,#e53935,#c62828)';
+            d.style.color='#fff';
+            d.style.borderRadius='10px';
+            d.style.boxShadow='0 6px 18px rgba(0,0,0,0.18)';
+            d.innerText = text;
+            document.body.appendChild(d);
+            setTimeout(()=>{ d.style.transition='opacity .5s'; d.style.opacity=0; setTimeout(()=>d.remove(),500); }, 3000);
+        }
+
+        function applyClientFilters(){
+            const tipoFiltro = filterTipo.value;
+            const texto = (searchText.value||'').trim().toLowerCase();
+            const items = Array.from(notifListEl.querySelectorAll('.card'));
+            let anyVisible = false;
+
+            items.forEach(el=>{
+                const tipo = (el.querySelector('.card-title h3')?.textContent||'').trim();
+                const mensaje = (el.querySelector('.card-sub')?.textContent||'').trim().toLowerCase();
+                let okTipo = (tipoFiltro === 'todos') || (tipo.toLowerCase() === tipoFiltro.toLowerCase());
+                let okTexto = texto === '' || mensaje.indexOf(texto) >= 0;
+
+                if(okTipo && okTexto){ el.style.display = 'flex'; anyVisible = true; } else el.style.display = 'none';
+            });
+
+            if(!anyVisible){ emptyEl.style.display = 'flex'; emptyEl.querySelector('div:last-child').innerHTML = `<div style="font-weight:700;color:var(--accent);margin-bottom:6px">No hay notificaciones que coincidan</div>`; }
+            else emptyEl.style.display = 'none';
+        }
+
+        btnRecargar.onclick = () => cargarPendientes();
+        btnFiltrar.onclick = () => applyClientFilters();
+        btnLimpiar.onclick = () => { filterTipo.value='todos'; searchText.value=''; if(notifListEl && notifListEl.children.length>0){ Array.from(notifListEl.querySelectorAll('.card')).forEach(el=>el.style.display='flex'); emptyEl.style.display='none'; } else cargarPendientes(); };
+
+        closeModal.onclick = () => modalOverlay.style.display = 'none';
+        modalOverlay.onclick = (e) => { if(e.target === modalOverlay) modalOverlay.style.display = 'none'; };
+        document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') modalOverlay.style.display = 'none'; if(e.key === 'r' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); cargarPendientes(); } });
+
+        (function init(){
+            if(!notifListEl) return;
+            if(!notifListEl.children.length || notifListEl.children.length === 0){ cargarPendientes(); return; }
+            Array.from(notifListEl.querySelectorAll('.card')).forEach(el => { if(!el.getAttribute('data-idreserva')) el.setAttribute('data-idreserva','0'); });
+            attachDelegation();
+        })();
+
+    })();
+</script>

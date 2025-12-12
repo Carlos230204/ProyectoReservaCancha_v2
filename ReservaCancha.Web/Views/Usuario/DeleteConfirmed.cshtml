@@ -1,0 +1,159 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Usuario Eliminado";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="admin-wrapper">
+    <header class="admin-header shadow-lg">
+        <div class="header-left">
+            <img src="/Imagenes/Reserva_Logo_1.jpg" alt="Logo" class="admin-logo" />
+            <h1>Resultado de Eliminación</h1>
+        </div>
+        <div class="header-right">
+            <form asp-action="Logout" asp-controller="Account" method="post" style="display:inline;">
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </header>
+
+    ```
+    <main class="admin-content">
+        <div class="result-card shadow-lg">
+            <div class="icon-success mb-3">
+                <i class="fas fa-check-circle fa-3x"></i>
+            </div>
+            <h2 class="titulo-exito">¡Usuario eliminado exitosamente!</h2>
+            <p class="mensaje-exito">
+                El usuario fue removido del sistema de forma segura.
+            </p>
+
+            <div class="text-center mt-4">
+                <a asp-action="Index" class="btn-volver shadow-lg">
+                    <i class="fas fa-arrow-left me-2"></i> Volver al listado
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="admin-footer">
+        <p>© @DateTime.Now.Year Sistema de Reservas FISI — Panel Administrativo</p>
+    </footer>
+    ```
+
+</div>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #e9efff, #f6f9fc);
+        color: #333;
+    }
+
+    .admin-wrapper {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    .result-card {
+        background: #fff;
+        border-radius: 16px;
+        max-width: 600px;
+        margin: 80px auto;
+        padding: 50px 60px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+        text-align: center;
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    .icon-success {
+        color: #2e7d32;
+    }
+
+    .titulo-exito {
+        color: #1a237e;
+        font-weight: 700;
+        font-size: 1.7rem;
+        margin-bottom: 10px;
+    }
+
+    .mensaje-exito {
+        font-size: 1.05rem;
+        color: #555;
+        margin-bottom: 25px;
+    }
+
+    .btn-volver {
+        background: linear-gradient(90deg, #3949ab, #1a237e);
+        color: #fff;
+        font-weight: 600;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 1rem;
+        padding: 12px 28px;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .btn-volver:hover {
+            background: linear-gradient(90deg, #5c6bc0, #303f9f);
+            transform: translateY(-2px);
+        }
+
+    .admin-header {
+        background: linear-gradient(90deg, #1a237e, #283593);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 50px;
+    }
+
+    .admin-logo {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 12px;
+    }
+
+    .admin-footer {
+        text-align: center;
+        padding: 18px;
+        background: #1a237e;
+        color: #fff;
+    }
+
+    .logout-btn {
+        background: linear-gradient(90deg, #e74c3c, #c0392b);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 10px 18px;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(90deg, #ff6b61, #d32f2f);
+        }
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

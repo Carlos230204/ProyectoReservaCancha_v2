@@ -1,0 +1,295 @@
+﻿@model ReservaCancha.Entidades.Core.Cancha
+@{
+    Layout = null;
+    ViewData["Title"] = "Eliminar Cancha";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<div class="admin-wrapper">
+    <header class="admin-header shadow-lg">
+        <div class="header-left">
+            <img src="/Imagenes/Reserva_Logo_1.jpg" alt="Logo" class="admin-logo" />
+            <h1>Eliminar Cancha</h1>
+        </div>
+        <div class="header-right">
+            <form asp-action="Logout" asp-controller="Account" method="post" style="display:inline;">
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <main class="admin-content">
+        <h2 class="admin-subtitle text-danger mb-4">
+            <i class="fas fa-exclamation-triangle me-2"></i> Confirmar eliminación
+        </h2>
+
+        <div class="delete-card shadow-lg">
+            <div class="card-icon text-danger mb-4">
+                <i class="fas fa-trash-alt fa-3x"></i>
+            </div>
+
+            <p class="lead mb-4">
+                ¿Estás seguro de eliminar la siguiente cancha?
+            </p>
+
+            <div class="table-responsive mt-4 mb-5">
+                <table class="table table-bordered table-hover align-middle shadow-sm mx-auto delete-table">
+                    <tbody>
+                        <tr>
+                            <th class="table-label">Nombre</th>
+                            <td>@Model.Nombre</td>
+                        </tr>
+                        <tr>
+                            <th class="table-label">Ubicación</th>
+                            <td>@Model.Ubicacion</td>
+                        </tr>
+                        <tr>
+                            <th class="table-label">Capacidad</th>
+                            <td>@Model.Capacidad personas</td>
+                        </tr>
+                        <tr>
+                            <th class="table-label">Tipo de Superficie</th>
+                            <td>@Model.TipoSuperficie</td>
+                        </tr>
+                        <tr>
+                            <th class="table-label">Estado</th>
+                            <td>
+                                <span class="badge px-3 py-2 @(Model.Estado == "Disponible" ? "bg-success" : "bg-danger")">
+                                    @Model.Estado
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="table-label">Fecha de Creación</th>
+                            <td>@Model.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form id="deleteForm" asp-action="Delete" method="post">
+                <input type="hidden" asp-for="IdCancha" />
+                <div class="botones text-center mt-5 pt-4">
+                    <button type="button" id="btnEliminar" class="btn-eliminar shadow-lg me-5 px-5 py-3">
+                        <i class="fas fa-trash me-2"></i> Eliminar Definitivamente
+                    </button>
+                    <a asp-action="Index" class="btn-cancelar shadow-lg px-5 py-3">
+                        <i class="fas fa-times me-2"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="admin-footer">
+        <p>© @DateTime.Now.Year Sistema de Reservas FISI — Panel Administrativo</p>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.getElementById("btnEliminar").addEventListener("click", function () {
+        Swal.fire({
+            title: 'Confirmar eliminación definitiva',
+            html: `
+                <p style="font-size:1.1rem; color:#444; margin-top:10px;">
+                    Los datos se eliminarán <strong>permanentemente</strong> del sistema.<br>
+                    ¿Deseas continuar?
+                </p>
+            `,
+            icon: 'warning',
+            iconColor: '#e53935',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-check-circle me-2"></i> Sí, eliminar',
+            cancelButtonText: '<i class="fas fa-times me-2"></i> No, cancelar',
+            reverseButtons: true,
+            background: '#fff',
+            color: '#333',
+            customClass: {
+                popup: 'rounded-4 shadow-lg',
+                title: 'fw-bold text-danger',
+                confirmButton: 'btn btn-danger px-4 py-2 fw-semibold',
+                cancelButton: 'btn btn-secondary px-4 py-2 fw-semibold'
+            },
+            buttonsStyling: false,
+            width: '480px'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById("deleteForm").submit();
+            }
+        });
+    });
+</script>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #e9efff, #f6f9fc);
+        color: #333;
+    }
+
+    .admin-wrapper {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, #f0f4ff 0%, #ffffff 100%);
+    }
+
+    .admin-header {
+        background: linear-gradient(90deg, #1a237e, #283593);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 50px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        border-bottom: 3px solid #0d47a1;
+    }
+
+    .admin-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 15px;
+        border: 2px solid #fff;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+    }
+
+    .logout-btn {
+        background: linear-gradient(90deg, #e74c3c, #c0392b);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 10px 18px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(90deg, #ff6b61, #d32f2f);
+        }
+
+    .admin-content {
+        flex: 1;
+        padding: 70px 80px;
+        text-align: center;
+    }
+
+    .admin-subtitle {
+        color: #1a237e;
+        font-weight: 600;
+        font-size: 1.6rem;
+    }
+
+    .delete-card {
+        background: #fff;
+        border-radius: 18px;
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 60px 80px;
+        box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+    }
+
+        .delete-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+    .delete-table {
+        width: 100%;
+        max-width: 700px;
+        font-size: 1rem;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fafbff;
+    }
+
+    th.table-label {
+        background: #eef2ff;
+        color: #1a237e;
+        font-weight: 600;
+        width: 40%;
+        padding: 14px 18px;
+        text-align: left;
+    }
+
+    td {
+        padding: 14px 18px;
+        color: #333;
+        text-align: left;
+    }
+
+    tr:hover td {
+        background: #f3f6ff;
+    }
+
+    .botones {
+        margin-top: 50px;
+    }
+
+    .btn-eliminar, .btn-cancelar {
+        font-weight: 600;
+        font-size: 1.1rem;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        padding: 14px 35px;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-eliminar {
+        background: linear-gradient(90deg, #d32f2f, #b71c1c);
+        color: #fff;
+        border: none;
+        box-shadow: 0 4px 12px rgba(183, 28, 28, 0.35);
+    }
+
+        .btn-eliminar:hover {
+            background: linear-gradient(90deg, #f44336, #c62828);
+            transform: translateY(-3px);
+        }
+
+    .btn-cancelar {
+        background: linear-gradient(90deg, #3949ab, #1a237e);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(26, 35, 126, 0.35);
+    }
+
+        .btn-cancelar:hover {
+            background: linear-gradient(90deg, #5c6bc0, #303f9f);
+            transform: translateY(-3px);
+        }
+
+    .admin-footer {
+        text-align: center;
+        padding: 18px;
+        background: #1a237e;
+        color: #fff;
+        font-size: 0.9rem;
+    }
+
+    @@media (max-width: 768px) {
+        .admin-content {
+            padding: 30px 20px;
+        }
+
+        .delete-card {
+            padding: 30px 25px;
+        }
+    }
+</style>

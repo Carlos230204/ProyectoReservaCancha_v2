@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/01 BackEnd/">
+    <Project Path="ReservaCancha.AccesoDatos/ReservaCancha.AccesoDatos.csproj" />
+    <Project Path="ReservaCancha.LogicaNegocio/ReservaCancha.LogicaNegocio.csproj" />
+  </Folder>
+  <Folder Name="/02 FrontEnd/">
+    <Project Path="ReservaCancha.Web/ReservaCancha.Web.csproj" />
+  </Folder>
+  <Folder Name="/03 Transversal/">
+    <Project Path="ReservaCancha.Entidades/ReservaCancha.Entidades.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,316 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Reportes - Dashboard";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+
+    body {
+        background: #f4f6f9;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .btn-volver {
+        background: #1a237e;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 700;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+    }
+
+        .btn-volver:hover {
+            background: #283593;
+        }
+
+    .kpi-card {
+        background: white;
+        padding: 18px 22px;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        min-width: 200px;
+        flex: 1;
+        transition: transform .2s ease;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+        }
+
+    .kpi-title {
+        color: #6f7a90;
+    }
+
+    .kpi-value {
+        color: #15305f;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .kpi-subtitle {
+        color: #9aa8c1;
+        font-size: 12px;
+    }
+
+    .chart-card {
+        background: white;
+        padding: 18px;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+        min-width: 320px;
+        flex: 1;
+    }
+
+    .chart-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a237e;
+        margin-bottom: 10px;
+    }
+
+    canvas {
+        height: 320px !important;
+    }
+
+    .top-table {
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+        .top-table th {
+            background: #1a237e;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .top-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+</style>
+
+<div style="max-width:1350px;margin:26px auto;padding:18px;">
+
+    <div style="margin-bottom:18px; display:flex; gap:12px;">
+        <a href="/Admin/Index" class="btn-volver">
+            <i class="fa fa-arrow-left"></i> Volver
+        </a>
+
+        <a href="/AdminReportes/ExportarDashboardPdf"
+           class="btn-volver"
+           style="background:#e53935;">
+            <i class="fa fa-file-pdf"></i> Exportar PDF
+        </a>
+    </div>
+
+    <h1 style="color:#1a237e;font-size:32px;margin-bottom:18px;">Panel de Reportes</h1>
+
+    <!-- KPIs -->
+    <div id="kpis" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:28px;"></div>
+
+    <!-- BLOQUE 1 -->
+    <div style="display:flex;gap:18px;flex-wrap:wrap;">
+        <div class="chart-card">
+            <div class="chart-title">Reservas Pagas vs Gratuitas</div>
+            <canvas id="chartPagasGratuitas"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">Reservas por Cancha</div>
+            <canvas id="chartReservasPorCancha"></canvas>
+        </div>
+    </div>
+
+    <!-- BLOQUE 2 -->
+    <div style="display:flex;gap:18px;margin-top:28px;flex-wrap:wrap;">
+        <div class="chart-card">
+            <div class="chart-title">Reservas por Hora</div>
+            <canvas id="chartLineaHora"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">Reservas por Día</div>
+            <canvas id="chartLineaDia"></canvas>
+        </div>
+    </div>
+
+    <!-- BLOQUE 3 -->
+    <div style="display:flex;gap:18px;margin-top:28px;flex-wrap:wrap;">
+        <div class="chart-card">
+            <div class="chart-title">Cancelaciones</div>
+            <canvas id="chartCancelaciones"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">Heatmap</div>
+            <div id="heatmapContainer"></div>
+        </div>
+    </div>
+
+    <!-- TOP ALUMNOS -->
+    <h3 style="margin-top:28px;color:#1a237e;">Top alumnos</h3>
+    <div id="topAlumnos" style="max-width:450px;"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    let chartPie, chartBarCancha, chartLineaHora, chartLineaDia, chartCancel;
+
+    function crearCard(title, value, subtitle='') {
+        const d = document.createElement('div');
+        d.className = 'kpi-card';
+        d.innerHTML = `
+            <div class="kpi-value">${value}</div>
+            <div class="kpi-title">${title}</div>
+            <div class="kpi-subtitle">${subtitle}</div>
+        `;
+        return d;
+    }
+
+    function renderHeatmapTable(ocupacion) {
+        const container = document.createElement('div');
+        let html = '<table><thead><tr><th>Hora</th>';
+
+        const dias = ['Lun','Mar','Mie','Jue','Vie','Sab','Dom'];
+        dias.forEach(d => html += `<th>${d}</th>`);
+        html += '</tr></thead><tbody>';
+
+        const horas = Array.from({length:24},(_,i)=>i);
+        const map = {};
+        ocupacion.forEach(o => map[`${o.diaSemana}-${o.hora}`] = o.cantidad);
+        const max = Math.max(...ocupacion.map(o => o.cantidad),1);
+
+        horas.forEach(h => {
+            html += `<tr><td>${h}:00</td>`;
+            for(let d=1; d<=7; d++){
+                const v = map[`${d}-${h}`] || 0;
+                const intensity = 255 - (v/max)*200;
+                html += `<td style="background:rgb(255,${intensity},${intensity})">${v}</td>`;
+            }
+            html += '</tr>';
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+        return container;
+    }
+
+    async function cargarDatos(){
+        const resp = await fetch('/AdminReportes/GetData');
+        const json = await resp.json();
+        const d = json.data;
+
+        // --- KPIs ---
+        const recaudado = d.metricas.totalPagas * 200;
+
+        const kpis = document.getElementById('kpis');
+        kpis.innerHTML = '';
+        kpis.appendChild(crearCard('Total reservas', d.metricas.totalReservas));
+        kpis.appendChild(crearCard('Reservas pagas', d.metricas.totalPagas, `Recaudado: S/ ${recaudado}`));
+        kpis.appendChild(crearCard('Reservas gratuitas', d.metricas.totalGratuitas, `Solapadas: ${d.porcentajeSolapadas}%`));
+        kpis.appendChild(crearCard('Canceladas', d.metricas.totalCanceladas));
+        kpis.appendChild(crearCard('Aprobadas', d.metricas.totalAprobadas));
+
+        // --- PIE ---
+        const ctxPie = document.getElementById('chartPagasGratuitas').getContext('2d');
+        chartPie = new Chart(ctxPie, {
+            type:'pie',
+            data:{
+                labels:['Pagas','Gratuitas'],
+                datasets:[{
+                    data:[d.metricas.totalPagas, d.metricas.totalGratuitas],
+                    backgroundColor:['#4f6ef7','#ef5350']
+                }]
+            }
+        });
+
+        // --- BARRAS CANCHA ---
+        const ctxBar = document.getElementById('chartReservasPorCancha').getContext('2d');
+        chartBarCancha = new Chart(ctxBar, {
+            type:'bar',
+            data:{
+                labels:d.porCancha.map(x => x.nombreCancha),
+                datasets:[{
+                    label:'Reservas',
+                    data:d.porCancha.map(x => x.cantidadReservas),
+                    backgroundColor:'#42a5f5'
+                }]
+            },
+            options:{ indexAxis:'y' }
+        });
+
+        // --- LÍNEA HORA ---
+        const ctxLH = document.getElementById('chartLineaHora').getContext('2d');
+        chartLineaHora = new Chart(ctxLH, {
+            type:'line',
+            data:{
+                labels:d.porHora.map(h => h.hora + ':00'),
+                datasets:[{
+                    label:'Reservas por hora',
+                    data:d.porHora.map(h => h.cantidad),
+                    borderColor:'#26a69a',
+                    fill:false
+                }]
+            }
+        });
+
+        // --- LÍNEA DÍA ---
+        const ctxLD = document.getElementById('chartLineaDia').getContext('2d');
+        chartLineaDia = new Chart(ctxLD, {
+            type:'line',
+            data:{
+                labels:d.porDia.map(x => new Date(x.fecha).toLocaleDateString()),
+                datasets:[{
+                    label:'Reservas últimos días',
+                    data:d.porDia.map(x => x.cantidad),
+                    borderColor:'#7e57c2',
+                    fill:true
+                }]
+            }
+        });
+
+        // --- CANCELACIONES ---
+        const ctxC = document.getElementById('chartCancelaciones').getContext('2d');
+        chartCancel = new Chart(ctxC, {
+            type:'bar',
+            data:{
+                labels:['Pagas','Gratuitas'],
+                datasets:[{
+                    data:[d.cancelaciones.canceladasPagas, d.cancelaciones.canceladasGratuitas],
+                    backgroundColor:'#ffa726'
+                }]
+            }
+        });
+
+        // --- TOP ALUMNOS ---
+        let html = `
+            <table class="top-table">
+                <thead><tr><th>#</th><th>Alumno</th><th>Reservas</th></tr></thead>
+                <tbody>
+        `;
+        d.topAlumnos.forEach((a,i)=>{
+            html += `<tr><td>${i+1}</td><td>${a.nombreCompleto}</td><td>${a.cantidadReservas}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('topAlumnos').innerHTML = html;
+
+        // --- HEATMAP ---
+        const heat = document.getElementById('heatmapContainer');
+        heat.innerHTML = '';
+        heat.appendChild(renderHeatmapTable(d.ocupacion));
+    }
+
+    cargarDatos();
+
+</script>

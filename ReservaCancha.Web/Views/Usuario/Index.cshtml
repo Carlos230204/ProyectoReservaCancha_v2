@@ -1,0 +1,342 @@
+﻿@model IEnumerable<ReservaCancha.Entidades.Core.Usuario>
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Gestión de Usuarios";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="admin-wrapper">
+    <header class="admin-header shadow-lg">
+        <div class="header-left">
+            <img src="/Imagenes/Reserva_Logo_1.jpg" alt="Logo" class="admin-logo" />
+            <h1>Gestión de Usuarios</h1>
+        </div>
+        <div class="header-right">
+            <form asp-action="Logout" asp-controller="Account" method="post" style="display:inline;">
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </header>
+
+    ```
+    <main class="admin-content">
+        <h2 class="admin-subtitle">
+            <i class="fas fa-users me-2 text-primary"></i> Administración de Usuarios
+        </h2>
+
+        <div class="toolbar">
+            <a asp-action="Create" class="btn-nueva shadow-lg">
+                <i class="fas fa-plus me-2"></i> Nuevo Usuario
+            </a>
+
+            <span class="count-info">
+                <i class="fas fa-database me-1"></i> Total de usuarios:
+                <strong>@Model?.Count()</strong>
+            </span>
+        </div>
+
+        <div class="table-card shadow-lg">
+            <div class="table-header bg-primary text-white py-3 rounded-top">
+                <h5 class="m-0"><i class="fas fa-list me-2"></i>Listado de Usuarios</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0 text-center">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Código</th>
+                            <th>Nombre Completo</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Activo</th>
+                            <th>Fecha Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int index = 1;
+                            foreach (var usuario in Model)
+                            {
+                                <tr class="fade-in">
+                                    <td class="fw-bold text-primary">@index</td>
+                                    <td>@usuario.Codigo</td>
+                                    <td>@usuario.Nombre @usuario.Apellidos</td>
+                                    <td>@usuario.Correo</td>
+                                    <td>@usuario.Rol?.Descripcion</td>
+                                    <td>
+                                        <span class="badge px-3 py-2 @(usuario.Activo ? "bg-success" : "bg-danger")">
+                                            @(usuario.Activo ? "Activo" : "Inactivo")
+                                        </span>
+                                    </td>
+                                    <td>@usuario.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a asp-action="Edit" asp-route-id="@usuario.IdUsuario" class="btn-action edit" title="Editar">
+                                                <i class="fas fa-pen"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@usuario.IdUsuario" class="btn-action delete" title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fas fa-info-circle me-2"></i> No hay usuarios registrados.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="volver-panel">
+            <a asp-controller="Admin" asp-action="Index" class="btn-volver shadow-lg">
+                <i class="fas fa-arrow-left me-2"></i> Volver al Panel
+            </a>
+        </div>
+    </main>
+
+    <footer class="admin-footer">
+        <p>© @DateTime.Now.Year Sistema de Reservas FISI — Panel Administrativo</p>
+    </footer>
+    ```
+
+</div>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #e9efff, #f6f9fc);
+        color: #333;
+        overflow-x: hidden;
+    }
+
+    .admin-wrapper {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, #f0f4ff 0%, #ffffff 100%);
+    }
+
+    .admin-header {
+        background: linear-gradient(90deg, #1a237e, #283593);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 50px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        border-bottom: 3px solid #0d47a1;
+    }
+
+    .admin-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 15px;
+        border: 2px solid #fff;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+    }
+
+    .logout-btn {
+        background: linear-gradient(90deg, #e74c3c, #c0392b);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 10px 18px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(90deg, #ff6b61, #d32f2f);
+        }
+
+    .admin-content {
+        flex: 1;
+        padding: 50px 80px;
+        text-align: center;
+    }
+
+    .admin-subtitle {
+        color: #1a237e;
+        font-weight: 600;
+        margin-bottom: 40px;
+        font-size: 1.5rem;
+    }
+
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .count-info {
+        color: #555;
+        font-weight: 500;
+        background: #eef3ff;
+        padding: 8px 15px;
+        border-radius: 8px;
+        box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+    }
+
+    .btn-nueva {
+        background: linear-gradient(90deg, #4caf50, #2e7d32);
+        color: #fff;
+        font-weight: 600;
+        padding: 12px 24px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 1rem;
+        letter-spacing: 0.4px;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+    }
+
+        .btn-nueva:hover {
+            background: linear-gradient(90deg, #66bb6a, #388e3c);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+        }
+
+    .volver-panel {
+        margin-top: 70px;
+        margin-bottom: 50px;
+        text-align: center;
+    }
+
+    .btn-volver {
+        background: linear-gradient(90deg, #3949ab, #1a237e);
+        color: #fff;
+        font-weight: 600;
+        padding: 12px 30px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 1rem;
+        letter-spacing: 0.4px;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 12px rgba(63, 81, 181, 0.3);
+    }
+
+        .btn-volver:hover {
+            background: linear-gradient(90deg, #5c6bc0, #303f9f);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(63, 81, 181, 0.4);
+        }
+
+    .table-card {
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+        .table-card:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+    .table-header {
+        background: linear-gradient(90deg, #3949ab, #1a237e);
+        color: white;
+        padding: 12px 20px;
+        text-align: left;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    th, td {
+        text-align: center;
+        vertical-align: middle !important;
+        padding: 16px 12px;
+    }
+
+    th {
+        background: #f3f6ff;
+        color: #1a237e;
+        font-weight: 700;
+        text-transform: uppercase;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    tr:hover {
+        background-color: #eef3ff;
+        transition: 0.2s;
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 1rem;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+        .btn-action.edit {
+            background: linear-gradient(135deg, #ffb300, #ff8f00);
+        }
+
+        .btn-action.delete {
+            background: linear-gradient(135deg, #e53935, #b71c1c);
+        }
+
+        .btn-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+    .badge {
+        font-size: 0.9rem;
+        border-radius: 8px;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .admin-footer {
+        text-align: center;
+        padding: 18px;
+        background: #1a237e;
+        color: #fff;
+        font-size: 0.9rem;
+    }
+</style>

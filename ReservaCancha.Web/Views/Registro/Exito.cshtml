@@ -1,0 +1,99 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Registro Exitoso";
+}
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Times New Roman', Times, serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: url('/Imagenes/Reserva_Fondo_1.png') no-repeat center center fixed;
+        background-size: cover;
+        position: relative;
+    }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.55);
+            z-index: 0;
+        }
+
+    .login-card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border-radius: 20px;
+        max-width: 450px;
+        width: 90%;
+        padding: 30px 25px;
+        box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+        animation: fadeIn 0.6s ease-in-out;
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        color: #198754;
+    }
+
+    p {
+        font-size: 16px;
+        margin: 8px 0;
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #fff;
+        display: block;
+        box-sizing: border-box;
+        text-decoration: none;
+        text-align: center;
+        margin-top: 20px;
+        background-color: #0d6efd;
+    }
+
+        .btn-login:hover {
+            background-color: #084298;
+            transform: scale(1.02);
+        }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="login-card">
+    <h2>¡Cuenta creada correctamente!</h2>
+
+    @if (ViewBag.Mensaje != null)
+    {
+        <p>@ViewBag.Mensaje</p>
+    }
+
+    <a href="~/Account/Login" class="btn-login">Ir al Login</a>
+</div>

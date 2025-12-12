@@ -1,0 +1,204 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Registro de Alumno";
+}
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Times New Roman', Times, serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: url('/Imagenes/Reserva_Fondo_1.png') no-repeat center center fixed;
+        background-size: cover;
+        position: relative;
+    }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.55);
+            z-index: 0;
+        }
+
+    .login-card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border-radius: 20px;
+        display: flex;
+        overflow: hidden;
+        max-width: 900px;
+        width: 90%;
+        box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .login-left {
+        flex: 1;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+    }
+
+    .left-frame {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 12px;
+        padding: 30px;
+        box-sizing: border-box;
+        background: #f8f9fa;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+        .left-frame .logo {
+            width: 150px;
+            height: auto;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        .left-frame h2 {
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 24px;
+            color: #0d6efd;
+        }
+
+    .form-group {
+        position: relative;
+        margin-bottom: 16px;
+        width: 100%;
+    }
+
+        .form-group img.icon {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            width: 20px;
+            height: 20px;
+            transform: translateY(-50%);
+            opacity: 0.7;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 12px 14px 44px;
+            border: 1px solid #cfcfcf;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+            .form-group input:focus {
+                border-color: #0d6efd;
+                box-shadow: 0 0 6px rgba(13,110,253,0.3);
+                outline: none;
+            }
+
+    .btn-login {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        background-color: #0d6efd;
+        color: #fff;
+        font-weight: bold;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .btn-login:hover {
+            background-color: #084298;
+        }
+
+    .forgot-link {
+        display: block;
+        text-align: center;
+        margin-top: 16px;
+        font-size: 0.95em;
+        color: #0d6efd;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+            color: #084298;
+        }
+
+    .login-right {
+        flex: 1;
+        min-width: 320px;
+        background: url('/Imagenes/Reserva_Fondo_2.jpg') no-repeat center center;
+        background-size: cover;
+        border-radius: 0 20px 20px 0;
+    }
+
+    @@media (max-width: 880px) {
+        .login-card {
+            flex-direction: column;
+            max-width: 480px;
+        }
+
+        .login-right {
+            display: none;
+        }
+
+        .left-frame {
+            max-width: 420px;
+            margin: 10px;
+        }
+    }
+</style>
+
+<div class="login-card">
+    <div class="login-left">
+        <div class="left-frame">
+            <img src="/Imagenes/Reserva_Logo_1.jpg" alt="Logo FISI" class="logo" />
+            <h2>Registro de Alumno</h2>
+
+            @if (ViewBag.Error != null)
+            {
+                <div style="color:#b00020; text-align:center; margin-bottom:12px;">@ViewBag.Error</div>
+            }
+
+            <form asp-action="VerificarCodigo" method="post" style="width:100%;">
+                <div class="form-group">
+                    <img src="/Imagenes/Reserva_Icono_Perfil.png" alt="Usuario" class="icon" />
+                    <input type="text" id="codigoAlumno" name="codigoAlumno" placeholder="Código de Alumno" required />
+                </div>
+                <button type="submit" class="btn-login">Verificar Código</button>
+            </form>
+
+            <a href="~/Account/Login" class="forgot-link">Volver al Login</a>
+        </div>
+    </div>
+
+    <div class="login-right"></div>
+</div>

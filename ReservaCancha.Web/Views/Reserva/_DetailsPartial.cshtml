@@ -1,0 +1,137 @@
+﻿@model ReservaCancha.Entidades.Core.Reserva
+
+<div class="detalle-container">
+    <h4><i class="fas fa-info-circle text-primary me-2"></i>Información de la Reserva</h4>
+    <table class="detalle-tabla">
+        <tr>
+            <th>Cancha</th>
+            <td>@(Model.Horario?.Cancha?.Nombre ?? "—")</td>
+        </tr>
+        <tr>
+            <th>Fecha</th>
+            <td>@Model.Fecha.ToString("dd/MM/yyyy")</td>
+        </tr>
+        <tr>
+            <th>Hora Inicio</th>
+            <td>@Model.HoraInicio.ToString("HH:mm")</td>
+        </tr>
+        <tr>
+            <th>Hora Fin</th>
+            <td>@Model.HoraFin.ToString("HH:mm")</td>
+        </tr>
+        <tr>
+            <th>Usuario</th>
+            <td>@($"{Model.Usuario?.Nombre} {Model.Usuario?.Apellidos}")</td>
+        </tr>
+        <tr>
+            <th>Tipo de Reserva</th>
+            <td>@(Model.EsDePago ? "De Pago" : "Gratuita")</td>
+        </tr>
+        <tr>
+            <th>Campeonato</th>
+            <td>@(Model.EsCampeonato ? "Sí" : "No")</td>
+        </tr>
+        <tr>
+            <th>Estado</th>
+            <td>
+                @switch (Model.IdEstadoR)
+                {
+                    case 1:
+                        {
+                            <span class="badge pendiente">Pendiente</span>
+                            ;
+                            break;
+                        }
+                    case 2:
+                        {
+                            <span class="badge aprobada">Aprobada</span>
+                            ;
+                            break;
+                        }
+                    case 3:
+                        {
+                            <span class="badge cancelada">Cancelada</span>
+                            ;
+                            break;
+                        }
+                    case 4:
+                        {
+                            <span class="badge rechazada">Rechazada</span>
+                            ;
+                            break;
+                        }
+                    default:
+                        {
+                            <span class="badge">Desconocido</span>
+                            ;
+                            break;
+                        }
+                }
+            </td>
+        </tr>
+    </table>
+    @if (Model.EsDePago && ViewBag.ComprobantePdf != null)
+    {
+        <div class="pago-section mt-3">
+            <h4><i class="fas fa-file-pdf text-danger me-2"></i> Comprobante de Pago</h4>
+            <iframe src="@ViewBag.ComprobantePdf" width="100%" height="500px"
+                    style="border:1px solid #ccc; border-radius:8px;"></iframe>
+            <p class="mt-2">
+                <a href="@ViewBag.ComprobantePdf" target="_blank" class="btn btn-primary">
+                    <i class="fas fa-eye me-1"></i> Ver PDF completo
+                </a>
+            </p>
+        </div>
+    }
+</div>
+
+<style>
+    .detalle-container {
+        font-family: 'Poppins', sans-serif;
+        color: #333;
+    }
+
+    .detalle-tabla {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+        .detalle-tabla th, .detalle-tabla td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .detalle-tabla th {
+            width: 40%;
+            color: #1a237e;
+            font-weight: 600;
+        }
+
+    .badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 8px;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+        .badge.pendiente {
+            background: #9e9e9e;
+        }
+
+        .badge.aprobada {
+            background: #43a047;
+        }
+
+        .badge.cancelada {
+            background: #fbc02d;
+            color: #333;
+        }
+
+        .badge.rechazada {
+            background: #e53935;
+        }
+</style>

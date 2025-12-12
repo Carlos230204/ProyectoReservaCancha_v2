@@ -1,0 +1,263 @@
+﻿@model ReservaCancha.Entidades.Core.Reserva
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Cancelar Reserva";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="admin-wrapper">
+    <!-- HEADER -->
+    <header class="admin-header shadow-lg">
+        <div class="header-left">
+            <img src="/Imagenes/Reserva_Logo_1.jpg" alt="Logo" class="admin-logo" />
+            <h1>Cancelar Reserva</h1>
+        </div>
+    </header>
+
+    <!-- CONTENIDO -->
+    <main class="admin-content">
+        <h2 class="admin-subtitle">
+            <i class="fas fa-ban text-warning me-2"></i> Confirmar Cancelación
+        </h2>
+
+        <div class="detalle-container">
+            <table class="detalle-tabla">
+                <tr><th>Cancha</th><td>@(Model.Horario?.Cancha?.Nombre ?? "—")</td></tr>
+                <tr><th>Fecha</th><td>@Model.Fecha.ToString("dd/MM/yyyy")</td></tr>
+                <tr><th>Hora Inicio</th><td>@Model.HoraInicio.ToString("HH:mm")</td></tr>
+                <tr><th>Hora Fin</th><td>@Model.HoraFin.ToString("HH:mm")</td></tr>
+                <tr><th>Usuario</th><td>@($"{Model.Usuario?.Nombre} {Model.Usuario?.Apellidos}")</td></tr>
+                <tr><th>Tipo</th><td>@(Model.EsDePago ? "De Pago" : "Gratuita")</td></tr>
+                <tr><th>Campeonato</th><td>@(Model.EsCampeonato ? "Sí" : "No")</td></tr>
+            </table>
+            @if (Model.EsDePago && ViewBag.ComprobantePdf != null)
+            {
+                <div class="pago-section mt-4">
+                    <h4><i class="fas fa-file-pdf text-danger me-2"></i> Comprobante de Pago</h4>
+                    <iframe src="@ViewBag.ComprobantePdf" width="100%" height="500px"
+                            style="border:1px solid #ccc; border-radius:8px;"></iframe>
+                    <p class="mt-2">
+                        <a href="@ViewBag.ComprobantePdf" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-eye me-1"></i> Ver PDF completo
+                        </a>
+                    </p>
+                </div>
+            }
+        </div>
+
+        <div class="acciones">
+            <button id="btnConfirmar" class="btn-action btn-cancel">
+                <i class="fas fa-ban"></i> Cancelar
+            </button>
+            <a asp-action="Index" class="btn-action btn-cancelar">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <!-- Modal de Confirmación -->
+        <div id="modalConfirmacion" class="modal">
+            <div class="modal-content">
+                <h4><i class="fas fa-exclamation-circle text-warning"></i> Confirmar Cancelación</h4>
+                <p>¿Estás seguro de que deseas cancelar esta reserva?</p>
+
+                <form asp-action="CancelarFinal" method="post">
+                    <input type="hidden" name="id" value="@Model.IdReserva" />
+                    <div class="modal-buttons">
+                        <button type="submit" class="btn-action btn-cancel">
+                            <i class="fas fa-ban"></i> Sí, cancelar
+                        </button>
+                        <button type="button" class="btn-action btn-approve" id="btnCancelarModal">
+                            <i class="fas fa-times"></i> No, volver
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="admin-footer">
+        <p>© @DateTime.Now.Year Sistema de Reservas FISI — Panel Administrativo</p>
+    </footer>
+</div>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #fff3e0, #fbe9e7);
+        color: #333;
+    }
+
+    .admin-wrapper {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    .admin-header {
+        background: linear-gradient(90deg, #fb8c00, #ef6c00);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 18px 50px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .admin-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin-right: 15px;
+        border: 2px solid #fff;
+    }
+
+    .admin-content {
+        flex: 1;
+        padding: 50px 80px;
+        text-align: center;
+    }
+
+    .admin-subtitle {
+        color: #ef6c00;
+        font-weight: 600;
+        margin-bottom: 40px;
+        font-size: 1.4rem;
+    }
+
+    .detalle-container {
+        margin: 0 auto;
+        max-width: 700px;
+        background: #fff;
+        padding: 25px 35px;
+        border-radius: 16px;
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .detalle-tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .detalle-tabla th, .detalle-tabla td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: left;
+        }
+
+        .detalle-tabla th {
+            width: 40%;
+            color: #ef6c00;
+            font-weight: 600;
+        }
+
+    .acciones {
+        margin-top: 40px;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .btn-action {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        color: #fff;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .btn-action i {
+            margin-right: 6px;
+        }
+
+    .btn-cancel {
+        background: linear-gradient(135deg, #fb8c00, #ef6c00);
+    }
+
+    .btn-cancelar {
+        background: linear-gradient(135deg, #757575, #424242);
+        text-decoration: none;
+    }
+
+    .btn-approve {
+        background: linear-gradient(135deg, #4caf50, #2e7d32);
+    }
+
+    .btn-action:hover {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+
+    /* ===== MODAL ===== */
+    .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .modal-content {
+        background: #fff;
+        padding: 30px 40px;
+        border-radius: 14px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        max-width: 420px;
+        text-align: center;
+        animation: fadeIn 0.3s ease;
+    }
+
+        .modal-content h4 {
+            color: #ef6c00;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .modal-content p {
+            color: #444;
+            margin-bottom: 25px;
+        }
+
+    .modal-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            transform: scale(0.9);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .admin-footer {
+        text-align: center;
+        padding: 18px;
+        background: #ef6c00;
+        color: #fff;
+        font-size: 0.9rem;
+    }
+</style>
+
+<script>
+    const modal = document.getElementById("modalConfirmacion");
+    const btnConfirmar = document.getElementById("btnConfirmar");
+    const btnCancelarModal = document.getElementById("btnCancelarModal");
+
+    btnConfirmar.addEventListener("click", () => modal.style.display = "flex");
+    btnCancelarModal.addEventListener("click", () => modal.style.display = "none");
+    window.addEventListener("click", e => { if (e.target === modal) modal.style.display = "none"; });
+</script>

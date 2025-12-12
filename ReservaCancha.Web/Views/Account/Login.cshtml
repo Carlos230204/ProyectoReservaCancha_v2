@@ -1,0 +1,194 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Login";
+}
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Times New Roman', Times, serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: url('/Imagenes/Reserva_Fondo_1.png') no-repeat center center fixed;
+        background-size: cover;
+        position: relative;
+    }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.55);
+            z-index: 0;
+        }
+
+    .login-card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border-radius: 20px;
+        display: flex;
+        overflow: hidden;
+        max-width: 900px;
+        width: 90%;
+        box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .login-left {
+        flex: 1;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+    }
+
+    .left-frame {
+        width: 100%;
+        max-width: 360px; 
+        border: 1px solid #000; 
+        padding: 28px;
+        box-sizing: border-box;
+        border-radius: 2px;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+        .left-frame .logo {
+            width: 180px;
+            height: auto;
+            display: block;
+            margin-bottom: 18px;
+        }
+
+        .left-frame h2 {
+            font-size: 25px;
+            text-align: center;
+            margin: 8px 0 18px 0;
+            color: #111;
+        }
+
+    .form-group {
+        position: relative;
+        margin-bottom: 14px;
+        width: 100%;
+    }
+
+        .form-group img.icon {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            width: 20px;
+            height: 20px;
+            transform: translateY(-50%);
+            opacity: 0.9;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 12px 12px 44px;
+            border: 1px solid #cfcfcf;
+            border-radius: 6px;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 15px;
+        }
+
+    .btn-login {
+        width: 100%;
+        padding: 11px;
+        border: none;
+        background-color: #0d6efd;
+        color: #fff;
+        font-weight: bold;
+        border-radius: 6px;
+        font-size: 16px;
+        margin-top: 8px;
+        cursor: pointer;
+    }
+
+        .btn-login:hover {
+            background-color: #084298;
+        }
+
+    .forgot-link {
+        display: block;
+        text-align: center;
+        margin-top: 12px;
+        font-size: 0.95em;
+        color: #0d6efd;
+        text-decoration: none;
+    }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+    .login-right {
+        flex: 1;
+        min-width: 320px;
+        background: url('/Imagenes/Reserva_Fondo_2.jpg') no-repeat center center;
+        background-size: cover;
+    }
+
+    @@media (max-width: 880px) {
+        .login-card {
+            flex-direction: column;
+            max-width: 480px;
+        }
+
+        .login-right {
+            display: none;
+        }
+
+        .left-frame {
+            max-width: 420px;
+            margin: 10px;
+        }
+    }
+</style>
+
+<div class="login-card">
+    <div class="login-left">
+        <div class="left-frame">
+            <img src="/Imagenes/Reserva_Logo_1.jpg" alt="Logo FISI" class="logo" />
+            <h2>Sistema de Reserva de la<br />Cancha Deportiva</h2>
+            <form asp-action="Login" method="post" style="width:100%;">
+                <div class="form-group">
+                    <img src="/Imagenes/Reserva_Icono_Perfil.png" alt="Usuario" class="icon" />
+                    <input type="email" id="correo" name="correo" placeholder="Correo" required />
+                </div>
+
+                <div class="form-group">
+                    <img src="/Imagenes/Reserva_Icono_Candado.png" alt="Contraseña" class="icon" />
+                    <input type="password" id="contrasena" name="contrasena" placeholder="Contraseña" required />
+                </div>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div style="color:#b00020; text-align:center; margin-bottom:8px;">@ViewBag.Error</div>
+                }
+
+                <button type="submit" class="btn-login">Iniciar sesión</button>
+            </form>
+
+            <div style="text-align:center; margin-top:12px;">
+                <span>¿No tienes una cuenta? </span>
+                <a asp-controller="Registro" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                    Registrarse
+                </a>
+            </div>
+
+            <a href="~/Account/RecuperarContrasena" class="forgot-link">¿Olvidó su contraseña?</a>
+        </div>
+    </div>
+
+    <div class="login-right"></div>
+</div>

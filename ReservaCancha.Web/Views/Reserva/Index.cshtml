@@ -1,0 +1,649 @@
+﻿@model IEnumerable<ReservaCancha.Entidades.Core.Reserva>
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Gestión de Reservas";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<div class="admin-wrapper">
+    <header class="admin-header">
+        <div class="header-left">
+            <img src="/Imagenes/Reserva_Logo_1.jpg" alt="Logo" class="admin-logo" />
+            <h1>Gestión de Reservas</h1>
+        </div>
+        <div class="header-right">
+            <form asp-action="Logout" asp-controller="Account" method="post">
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <main class="admin-content">
+        <h2 class="admin-subtitle"><i class="fas fa-calendar-check"></i> Administración de Reservas</h2>
+
+        @if (TempData["Error"] != null)
+        {
+            <div id="alertaError" class="alerta alerta-error">
+                <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+            </div>
+        }
+        @if (TempData["Aviso"] != null)
+        {
+            <div id="alertaAviso" class="alerta alerta-aviso">
+                <i class="fas fa-info-circle"></i> @TempData["Aviso"]
+            </div>
+        }
+        @if (TempData["Mensaje"] != null)
+        {
+            <div id="alertaOk" class="alerta alerta-ok">
+                <i class="fas fa-check-circle"></i> @TempData["Mensaje"]
+            </div>
+        }
+
+        <div class="reservas-container">
+            <section class="panel-reservas">
+                <h3><i class="fas fa-gift"></i> Reservas Gratuitas</h3>
+                @await Html.PartialAsync("_AcordeonReservas", Model.Where(r => !r.EsDePago))
+            </section>
+
+            <section class="panel-reservas">
+                <h3><i class="fas fa-dollar-sign"></i> Reservas de Pago</h3>
+                @await Html.PartialAsync("_AcordeonReservas", Model.Where(r => r.EsDePago))
+            </section>
+        </div>
+
+        <div class="volver-panel">
+            <a asp-controller="Admin" asp-action="Index" class="btn-volver">
+                <i class="fas fa-arrow-left"></i> Volver al Panel
+            </a>
+        </div>
+    </main>
+
+    <footer class="admin-footer">
+        <p>© @DateTime.Now.Year Sistema de Reservas FISI — Panel Administrativo</p>
+    </footer>
+</div>
+
+<!-- MODAL DE DETALLES -->
+<div id="modalDetalles" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Detalles de la Reserva</h3>
+            <button class="btn-cerrar-modal" id="cerrarModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="modalBody" class="modal-body">
+            Cargando detalles...
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE CONFLICTO -->
+<div id="modalConflicto" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Conflicto de Reserva</h3>
+            <button class="btn-cerrar-modal" id="cerrarConflicto"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="conflictoBody" class="modal-body"></div>
+    </div>
+</div>
+
+<!-- MODAL DE SOLAPAMIENTO -->
+<div id="modalSolapamiento" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-question-circle"></i> Confirmar Solapamiento</h3>
+            <button class="btn-cerrar-modal" id="cerrarSolapamiento"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="solapamientoBody"></div>
+        <div style="text-align:center; margin-top:20px;">
+            <button id="btnConfirmarSolapamiento" class="btn-action btn-approve">
+                <i class="fas fa-check"></i> Sí
+            </button>
+            <button id="btnCancelarSolapamiento" class="btn-action btn-reject">
+                <i class="fas fa-times"></i> No
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* --- layout y base --- */
+    body {
+        margin: 0;
+        font-family: 'Poppins',sans-serif;
+        background: linear-gradient(135deg,#e9efff,#f6f9fc);
+        color: #222;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 40px;
+        background: linear-gradient(90deg,#1a237e,#283593);
+        color: #fff;
+    }
+
+    .admin-logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+    }
+
+    .admin-content {
+        padding: 40px 60px;
+    }
+
+    .admin-subtitle {
+        text-align: center;
+        color: #1a237e;
+        margin-bottom: 28px;
+        font-weight: 600;
+    }
+
+    .reservas-container {
+        display: flex;
+        gap: 28px;
+        align-items: flex-start;
+    }
+
+    .panel-reservas {
+        flex: 1;
+        background: #fff;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+        min-width: 420px;
+    }
+
+    .accordion-item {
+        margin-bottom: 12px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .accordion-header {
+        color: #fff;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+        .accordion-header.pendiente {
+            background: linear-gradient(90deg,#6c6c6c,#9e9e9e) !important;
+        }
+
+        .accordion-header.aprobada {
+            background: linear-gradient(90deg,#2e7d32,#43a047) !important;
+        }
+
+        .accordion-header.rechazada {
+            background: linear-gradient(90deg,#c62828,#e53935) !important;
+        }
+
+        .accordion-header.cancelada {
+            background: linear-gradient(90deg,#f9a825,#fbc02d) !important;
+        }
+
+    .accordion-body {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .35s ease, padding .25s ease;
+        padding: 0 16px;
+        background: linear-gradient(180deg,#fbfdff,#f6f8fc);
+    }
+
+        .accordion-body.active {
+            padding: 16px;
+            max-height: 800px;
+        }
+
+    .reservas-table {
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        background: #fff;
+    }
+
+        .reservas-table thead th {
+            background: #1a237e;
+            color: #fff;
+            text-transform: uppercase;
+            font-size: 12px;
+            padding: 10px;
+        }
+
+        .reservas-table tbody td {
+            padding: 10px;
+            font-size: 14px;
+            color: #333;
+            text-align: center;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        .reservas-table tbody tr:nth-child(even) {
+            background: #fbfdff;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .btn-action {
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .btn-approve {
+        background: #43a047 !important;
+    }
+
+    .btn-reject {
+        background: #e53935 !important;
+    }
+
+    .btn-cancel {
+        background: #fb8c00 !important;
+    }
+
+    .btn-view {
+        background: #1e88e5 !important;
+    }
+
+    .btn-delete {
+        background: #8e24aa !important;
+    }
+
+    /* modal */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .modal-content {
+        background: #fff;
+        border-radius: 10px;
+        padding: 20px 25px;
+        width: 480px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        animation: fadeIn .3s ease;
+    }
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #1a237e;
+        }
+
+    .btn-cerrar-modal {
+        border: none;
+        background: none;
+        color: #333;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    #modalSolapamiento .modal-content {
+        max-width: 600px;
+        width: 90%;
+        padding: 25px 30px;
+    }
+
+
+    .modal-body {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #333;
+    }
+
+    .btn-volver {
+        display: inline-block;
+        margin-top: 30px;
+        background: linear-gradient(90deg,#3949ab,#1a237e);
+        color: #fff;
+        padding: 10px 22px;
+        border-radius: 10px;
+        text-decoration: none;
+    }
+
+    .admin-footer {
+        text-align: center;
+        padding: 18px;
+        background: #1a237e;
+        color: #fff;
+        font-size: 0.9rem;
+    }
+
+    @@media(max - width:1100px) {
+        .reservas-container {
+            flex-direction: column;
+            gap: 18px;
+        }
+    }
+
+    /* ======= ALERTAS FLOTANTES ======= */
+    .alerta {
+        position: fixed;
+        top: 25px;
+        right: 25px;
+        padding: 14px 20px;
+        border-radius: 10px;
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+        z-index: 99999;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slideIn 0.35s ease;
+    }
+
+    .alerta-ok {
+        background: linear-gradient(90deg,#4caf50,#2e7d32);
+    }
+
+    .alerta-error {
+        background: linear-gradient(90deg,#e53935,#b71c1c);
+    }
+
+    .alerta-aviso {
+        background: linear-gradient(90deg,#fbc02d,#f57f17);
+        color: #212121;
+    }
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.accordion-header').forEach(h => {
+            h.addEventListener('click', () => {
+                const body = h.nextElementSibling;
+                document.querySelectorAll('.accordion-body.active').forEach(b => { if (b !== body) b.classList.remove('active'); });
+                document.querySelectorAll('.accordion-header.active').forEach(hh => { if (hh !== h) hh.classList.remove('active'); });
+                h.classList.toggle('active');
+                body.classList.toggle('active');
+            });
+        });
+        
+        const modal = document.getElementById('modalDetalles');
+        const modalBody = document.getElementById('modalBody');
+        const cerrar = document.getElementById('cerrarModal');
+
+        cerrar.addEventListener('click', () => modal.style.display = 'none');
+        modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+
+        document.body.addEventListener('click', async e => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const id = btn.getAttribute('data-id');
+            const action = btn.getAttribute('data-action');
+
+            if (action === 'ver') {
+                const response = await fetch(`/Reserva/DetailsPartial?id=${id}`);
+                modalBody.innerHTML = await response.text();
+                modal.style.display = 'flex';
+                return;
+            }
+
+            if (action === 'aprobar') {
+                const id = btn.getAttribute("data-id");
+
+                // Petición AJAX al método AprobarConfirmed
+                const resp = await fetch(`/Reserva/AprobarConfirmed/${id}`, {
+                    method: "POST",
+                    headers: {
+                        "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? "",
+                    }
+                });
+                
+                if (resp.redirected) {
+                    window.location.href = resp.url;
+                    return;
+                }
+
+                const data = await resp.json();
+
+                if (!data.success) {
+                    if (data.reserva && data.reserva.tipo.includes("Gratuita")) {
+                        mostrarModalSolapamiento(data.message, data.idReservaSolapada, id);
+                    } else if (data.reserva) {
+                        mostrarModalConflicto(data.message, data.reserva);
+                    } else {
+                        mostrarAlerta("error", data.message);
+                    }
+                } else {
+                    mostrarAlerta("ok", data.message);
+                    setTimeout(() => location.reload(), 2500);
+                }
+            }
+            else if (action === 'rechazar') {
+                const id = btn.getAttribute("data-id");
+                
+                const resp = await fetch(`/Reserva/RechazarConfirmed/${id}`, {
+                    method: "POST",
+                    headers: {
+                        "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? "",
+                    }
+                });
+
+                if (resp.redirected) {
+                    window.location.href = resp.url;
+                    return;
+                }
+
+                const data = await resp.json();
+
+                if (!data.success) {
+                    mostrarAlerta("error", data.message);
+                } else {
+                    mostrarAlerta("ok", data.message);
+                    setTimeout(() => location.reload(), 2500);
+                }
+            }
+            else if (action === 'eliminar'){
+                const id = btn.getAttribute("data-id");
+                
+                const resp = await fetch(`/Reserva/DeleteConfirmed/${id}`, {
+                    method: "POST",
+                    headers: {
+                        "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? "",
+                    }
+                });
+
+                if (resp.redirected) {
+                    window.location.href = resp.url;
+                    return;
+                }
+
+                const data = await resp.json();
+
+                if (!data.success) {
+                    mostrarAlerta("error", data.message);
+                } else {
+                    mostrarAlerta("ok", data.message);
+                    setTimeout(() => location.reload(), 2500);
+                }
+            }
+            else if (action === 'cancelar') {
+                const id = btn.getAttribute("data-id");
+                
+                const resp = await fetch(`/Reserva/CancelarConfirmed/${id}`, {
+                    method: "POST",
+                    headers: {
+                        "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? "",
+                    }
+                });
+
+                if (resp.redirected) {
+                    window.location.href = resp.url;
+                    return;
+                }
+
+                const data = await resp.json();
+
+                if (!data.success) {
+                    mostrarAlerta("error", data.message);
+                } else {
+                    mostrarAlerta("ok", data.message);
+                    setTimeout(() => location.reload(), 2500);
+                }
+            }
+        });
+    });
+
+    // Mostrar modal con tabla de reserva en conflicto
+    function mostrarModalConflicto(mensaje, reserva) {
+        const modal = document.getElementById('modalConflicto');
+        const body = document.getElementById('conflictoBody');
+
+        const tabla = `
+            <p style="margin-bottom:12px; font-weight:600; color:#b71c1c;">
+                ${mensaje}
+            </p>
+            <table class="detalle-tabla">
+                <tr><th>Cancha</th><td>${reserva.cancha || "—"}</td></tr>
+                <tr><th>Fecha</th><td>${reserva.fecha}</td></tr>
+                <tr><th>Hora Inicio</th><td>${reserva.horaInicio}</td></tr>
+                <tr><th>Hora Fin</th><td>${reserva.horaFin}</td></tr>
+                <tr><th>Usuario</th><td>${reserva.usuario}</td></tr>
+                <tr><th>Tipo de Reserva</th><td>${reserva.tipo}</td></tr>
+                <tr><th>Campeonato</th><td>${reserva.campeonato}</td></tr>
+                <tr><th>Estado</th><td>${reserva.estado}</td></tr>
+            </table>
+        `;
+
+        body.innerHTML = tabla;
+        modal.style.display = 'flex';
+    }
+
+    document.getElementById('cerrarConflicto').addEventListener('click', () => {
+        document.getElementById('modalConflicto').style.display = 'none';
+    });
+
+    // Mostrar alerta flotante (éxito/error)
+    function mostrarAlerta(tipo, mensaje) {
+        const div = document.createElement("div");
+        div.className = `alerta ${tipo === 'ok' ? 'alerta-ok' : 'alerta-error'}`;
+        div.innerHTML = `<i class="fas ${tipo === 'ok' ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> ${mensaje}`;
+        document.body.appendChild(div);
+
+        setTimeout(() => {
+            div.style.transition = "opacity 0.5s";
+            div.style.opacity = "0";
+            setTimeout(() => div.remove(), 500);
+        }, 6000);
+    }
+
+    // Ocultar alertas flotantes después de unos segundos
+    setTimeout(() => {
+        document.querySelectorAll('.alerta').forEach(a => {
+            a.style.transition = "opacity 0.5s";
+            a.style.opacity = "0";
+            setTimeout(() => a.remove(), 500);
+        });
+    }, 6000);
+
+    function mostrarModalSolapamiento(mensaje, idReservaSolapada, idReservaOriginal){
+        const modal = document.getElementById('modalSolapamiento');
+        const body = document.getElementById('solapamientoBody');
+
+        body.innerHTML = `
+            <p style="margin-bottom:15px; font-weight:600; color:#1a237e;">
+                ${mensaje}
+            </p>
+            <p style="color:#444;">A continuación se muestra la reserva gratuita que se verá afectada:</p>
+            <div id="reservaSolapadaInfo" style="margin-top:10px; text-align:left;">Cargando...</div>
+        `;
+
+        modal.style.display = 'flex';
+
+        fetch(`/Reserva/DetailsPartial?id=${idReservaSolapada}`)
+            .then(resp => resp.text())
+            .then(html => {
+                document.getElementById('reservaSolapadaInfo').innerHTML = html;
+            })
+            .catch(() => {
+                document.getElementById('reservaSolapadaInfo').innerHTML =
+                    "<p style='color:red;'>Error al cargar los detalles de la reserva.</p>";
+            });
+            
+        const btnAceptar = document.getElementById('btnConfirmarSolapamiento');
+        const btnCancelar = document.getElementById('btnCancelarSolapamiento');
+        const btnCerrar = document.getElementById('cerrarSolapamiento');
+
+            btnAceptar.style.minWidth = "180px";
+            btnCancelar.style.minWidth = "180px";
+            btnAceptar.style.fontSize = "15px";
+            btnCancelar.style.fontSize = "15px";
+            btnAceptar.style.padding = btnCancelar.style.padding = "12px 20px";
+
+        btnAceptar.onclick = () => {
+            window.location.href = `/Reserva/Aprobar/${idReservaOriginal}`;
+        };
+        btnCancelar.onclick = () => {
+            modal.style.display = 'none';
+        };
+        btnCerrar.onclick = () => {
+            modal.style.display = 'none';
+        };
+    }
+</script>
